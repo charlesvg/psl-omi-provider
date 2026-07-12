@@ -1657,7 +1657,7 @@ MI_Result DecodeReceiveCommandState(WSMAN_OPERATION_HANDLE operation, const MI_I
         __LOGD(("CommandID = %s", commandId));
     }
 
-    if (__MI_Instance_GetElement(commandStateInstance, "state", &value, &type, &flags, NULL) == MI_RESULT_OK)
+    if (__MI_Instance_GetElement(commandStateInstance, "State", &value, &type, &flags, NULL) == MI_RESULT_OK)
     {
         state = value.string;
         __LOGD(("Command state = %s", state));
@@ -1812,7 +1812,7 @@ void MI_CALL ReceiveShellComplete(
                 goto error;
             }
         }
-        else if (__MI_Instance_GetElement(instance, "CommandState", &value, &type, NULL, NULL) == MI_RESULT_OK)
+        if (__MI_Instance_GetElement(instance, "CommandState", &value, &type, NULL, NULL) == MI_RESULT_OK)
         {
             MI_Result miResult = DecodeReceiveCommandState(operation, value.instance, &done);
             if (miResult != MI_RESULT_OK)
