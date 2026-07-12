@@ -1,6 +1,27 @@
 PowerShell Remoting Protocol [![Build Status](https://travis-ci.org/PowerShell/psl-omi-provider.svg?branch=master)](https://travis-ci.org/PowerShell/psl-omi-provider)
 ============================
 
+## ReceiveShellComplete Fix (branch: `fix/receive-shell-complete`)
+
+Two fixes in `src/Client.c`:
+
+1. **`else if` → `if`** (line 1815): The `CommandState` element is now checked even when a `Stream` element is present in the same Receive response. Previously the `else if` caused the command state to be skipped when both were present, preventing `ReceiveShellComplete` from detecting that a command had finished.
+
+2. **`"state"` → `"State"`** (line 1660): Fixed case-sensitive property name match in `DecodeReceiveCommandState`. The WSMan protocol uses uppercase `"State"`, but the code was checking for lowercase, causing command completion to never be detected.
+
+**To build and deploy**:
+```sh
+# Option 1: Full build (requires cmake)
+make debug
+cp src/libpsrpclient.so ~/.local/share/powershell/Modules/PSWSMan/<version>/bin/<flavor>/libpsrpclient.so
+
+# Option 2: Direct compile (if you already have a built OMI output)
+gcc -c -fPIC -fvisibility=hidden -fno-strict-aliasing -D_GNU_SOURCE \
+  -I<omi-output>/include -I<omi>/Unix -I<omi>/Unix/common \
+  src/Client.c src/xpress.c src/BufferManipulation.c src/schema.c src/Utilities.c
+gcc -shared -o libpsrpclient.so *.o -L<omi-output>/lib -lmi -lbase -lpal -lpthread
+```
+
 PSRP communication is tunneled through the [Open Management
 Infrastructure (OMI)][OMI] using this OMI provider.
 
